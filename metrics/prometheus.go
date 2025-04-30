@@ -390,6 +390,55 @@ func NewPrometheusCollector(i infoProvider, f ContainerLabelsFunc, includedMetri
 					return metricValues{{value: float64(s.Memory.RSS), timestamp: s.Timestamp}}
 				},
 			}, {
+				name:      "container_memory_active_anon",
+				help:      "Size of active_anon memory in bytes.",
+				valueType: prometheus.GaugeValue,
+				getValues: func(s *info.ContainerStats) metricValues {
+					return metricValues{{value: float64(s.Memory.ActiveAnon), timestamp: s.Timestamp}}
+				},
+			}, {
+				name:      "container_memory_inactive_anon",
+				help:      "Size of inactive_anon memory in bytes.",
+				valueType: prometheus.GaugeValue,
+				getValues: func(s *info.ContainerStats) metricValues {
+					return metricValues{{value: float64(s.Memory.InactiveAnon), timestamp: s.Timestamp}}
+				},
+			}, {
+				name:      "container_memory_active_file",
+				help:      "Size of active_file memory in bytes.",
+				valueType: prometheus.GaugeValue,
+				getValues: func(s *info.ContainerStats) metricValues {
+					return metricValues{{value: float64(s.Memory.ActiveFile), timestamp: s.Timestamp}}
+				},
+			}, {
+				name:      "container_memory_inactive_file",
+				help:      "Size of inactive_file memory in bytes.",
+				valueType: prometheus.GaugeValue,
+				getValues: func(s *info.ContainerStats) metricValues {
+					return metricValues{{value: float64(s.Memory.InactiveFile), timestamp: s.Timestamp}}
+				},
+			}, {
+				name:      "container_memory_slab_reclaimable",
+				help:      "Size of slab_reclaimable memory in bytes.",
+				valueType: prometheus.GaugeValue,
+				getValues: func(s *info.ContainerStats) metricValues {
+					return metricValues{{value: float64(s.Memory.SlabReclaimable), timestamp: s.Timestamp}}
+				},
+			}, {
+				name:      "container_memory_slab_unreclaimable",
+				help:      "Size of slab_unreclaimable memory in bytes.",
+				valueType: prometheus.GaugeValue,
+				getValues: func(s *info.ContainerStats) metricValues {
+					return metricValues{{value: float64(s.Memory.SlabUnreclaimable), timestamp: s.Timestamp}}
+				},
+			}, {
+				name:      "container_memory_slab",
+				help:      "Size of slab memory in bytes.",
+				valueType: prometheus.GaugeValue,
+				getValues: func(s *info.ContainerStats) metricValues {
+					return metricValues{{value: float64(s.Memory.Slab), timestamp: s.Timestamp}}
+				},
+			}, {
 				name:      "container_memory_kernel_usage",
 				help:      "Size of kernel memory allocated in bytes.",
 				valueType: prometheus.GaugeValue,
