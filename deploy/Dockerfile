@@ -39,6 +39,9 @@ RUN cd cmd && go mod download
 
 ADD . .
 
+# Ensure all dependencies are available after adding source code
+RUN go mod download && go mod tidy
+
 ARG VERSION
 
 # libipmctl only works on x86_64 CPUs.
