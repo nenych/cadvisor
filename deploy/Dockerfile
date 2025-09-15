@@ -2,10 +2,10 @@ FROM registry.hub.docker.com/library/golang:1.24-alpine3.21 AS build
 
 # Install build depdencies for all supported arches
 RUN apk --no-cache add bash build-base cmake device-mapper findutils git \
-                       libc6-compat linux-headers ndctl-dev pkgconfig python3 wget zfs && \
-    apk --no-cache add thin-provisioning-tools --repository http://dl-3.alpinelinux.org/alpine/edge/main/ && \
-    echo 'hosts: files mdns4_minimal [NOTFOUND=return] dns mdns4' >> /etc/nsswitch.conf && \
-    rm -rf /var/cache/apk/*
+  libc6-compat linux-headers ndctl-dev pkgconfig python3 wget zfs && \
+  apk --no-cache add thin-provisioning-tools --repository http://dl-3.alpinelinux.org/alpine/edge/main/ && \
+  echo 'hosts: files mdns4_minimal [NOTFOUND=return] dns mdns4' >> /etc/nsswitch.conf && \
+  rm -rf /var/cache/apk/*
 
 RUN wget https://sourceforge.net/projects/perfmon2/files/libpfm4/libpfm-4.11.0.tar.gz && \
   echo "112bced9a67d565ff0ce6c2bb90452516d1183e5  libpfm-4.11.0.tar.gz" | sha1sum -c  && \
@@ -21,13 +21,13 @@ RUN export DBG="-g -Wall" && \
 
 # Disable libipmctl due to https://github.com/google/cadvisor/issues/3482
 #RUN if [ "$(uname --machine)" = "x86_64" ]; then \
-    #git clone -b v02.00.00.3885 https://github.com/intel/ipmctl/ && \
-    #cd ipmctl && \
-    #mkdir output && \
-    #cd output && \
-    #cmake -DRELEASE=ON -DCMAKE_INSTALL_PREFIX=/ -DCMAKE_INSTALL_LIBDIR=/usr/local/lib .. && \
-    #make -j all && \
-    #make install; fi
+#git clone -b v02.00.00.3885 https://github.com/intel/ipmctl/ && \
+#cd ipmctl && \
+#mkdir output && \
+#cd output && \
+#cmake -DRELEASE=ON -DCMAKE_INSTALL_PREFIX=/ -DCMAKE_INSTALL_LIBDIR=/usr/local/lib .. && \
+#make -j all && \
+#make install; fi
 
 WORKDIR /go/src/github.com/google/cadvisor
 
@@ -39,27 +39,24 @@ RUN cd cmd && go mod download
 
 ADD . .
 
-# Ensure all dependencies are available after adding source code
-RUN go get k8s.io/cri-api@v0.29.0 && go mod download && go mod tidy
-
 ARG VERSION
 
 # libipmctl only works on x86_64 CPUs.
 RUN export GO_TAGS="libpfm,netgo"; \
-    if [ "$(uname --machine)" = "x86_64" ]; then \
-          # Disable libipmctl due to https://github.com/google/cadvisor/issues/3482
-          #export GO_TAGS="$GO_TAGS,libipmctl"; \
-          export GO_TAGS="$GO_TAGS"; \
-    fi; \
-    GO_FLAGS="-tags=$GO_TAGS" ./build/build.sh
+  if [ "$(uname --machine)" = "x86_64" ]; then \
+  # Disable libipmctl due to https://github.com/google/cadvisor/issues/3482
+  #export GO_TAGS="$GO_TAGS,libipmctl"; \
+  export GO_TAGS="$GO_TAGS"; \
+  fi; \
+  GO_FLAGS="-tags=$GO_TAGS" ./build/build.sh
 
 FROM mirror.gcr.io/library/alpine:3.18
 MAINTAINER dengnan@google.com vmarmol@google.com vishnuk@google.com jimmidyson@gmail.com stclair@google.com
 
 RUN apk --no-cache add libc6-compat device-mapper findutils ndctl zfs && \
-    apk --no-cache add thin-provisioning-tools --repository http://dl-3.alpinelinux.org/alpine/edge/main/ && \
-    echo 'hosts: files mdns4_minimal [NOTFOUND=return] dns mdns4' >> /etc/nsswitch.conf && \
-    rm -rf /var/cache/apk/*
+  apk --no-cache add thin-provisioning-tools --repository http://dl-3.alpinelinux.org/alpine/edge/main/ && \
+  echo 'hosts: files mdns4_minimal [NOTFOUND=return] dns mdns4' >> /etc/nsswitch.conf && \
+  rm -rf /var/cache/apk/*
 
 # Grab cadvisor,libpfm4 and libipmctl from "build" container if they exist (libipmctl only works on amd64/x86_64).
 COPY --from=build /usr/local/lib/libpfm.so* /usr/local/lib/
