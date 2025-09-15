@@ -40,7 +40,7 @@ RUN cd cmd && go mod download
 ADD . .
 
 # Ensure all dependencies are available after adding source code
-RUN go mod download && go mod tidy
+RUN go get k8s.io/cri-api@v0.29.0 && go mod download && go mod tidy
 
 ARG VERSION
 
