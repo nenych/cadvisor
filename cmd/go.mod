@@ -29,6 +29,7 @@ require (
 	golang.org/x/oauth2 v0.30.0
 	google.golang.org/api v0.235.0
 	gopkg.in/olivere/elastic.v2 v2.0.61
+	k8s.io/cri-api v0.29.0 // indirect
 	k8s.io/klog/v2 v2.130.1
 	k8s.io/utils v0.0.0-20250502105355-0f33e8f1c979
 )
