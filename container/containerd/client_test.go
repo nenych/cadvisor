@@ -16,10 +16,9 @@ package containerd
 
 import (
 	"context"
-	"testing"
+	"fmt"
 
 	"github.com/google/cadvisor/container/containerd/containers"
-	"github.com/stretchr/testify/assert"
 	runtimeapi "k8s.io/cri-api/pkg/apis/runtime/v1"
 )
 
@@ -34,7 +33,7 @@ func (c *containerdClientMock) LoadContainer(ctx context.Context, id string) (*c
 	}
 	cntr, ok := c.cntrs[id]
 	if !ok {
-		return nil, nil
+		return nil, fmt.Errorf("unable to find container %q", id)
 	}
 	return cntr, nil
 }
@@ -57,7 +56,7 @@ func (c *containerdClientMock) ContainerStats(ctx context.Context, id string) (*
 			Id: id,
 		},
 		WritableLayer: &runtimeapi.FilesystemUsage{
-			UsedBytes: &runtimeapi.UInt64Value{Value: 1024 * 1024}, // 1MB
+			UsedBytes:  &runtimeapi.UInt64Value{Value: 1024 * 1024}, // 1MB
 			InodesUsed: &runtimeapi.UInt64Value{Value: 100},
 		},
 	}, nil
