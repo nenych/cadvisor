@@ -37,9 +37,9 @@ import (
 
 // fsUsageCache caches filesystem usage data to avoid excessive disk I/O
 type fsUsageCache struct {
-	timestamp time.Time
-	usedBytes uint64
-	inodesUsed uint64
+	timestamp     time.Time
+	usedBytes     uint64
+	inodesUsed    uint64
 	cacheDuration time.Duration
 }
 
@@ -229,16 +229,20 @@ func (h *containerdContainerHandler) canCollectFilesystemStats() bool {
 
 // collectFilesystemUsage collects filesystem usage statistics using CRI stats API
 func (h *containerdContainerHandler) collectFilesystemUsage(stats *info.ContainerStats) error {
+	setStatsFromCache := func() {
+		stats.Filesystem = []info.FsStats{{
+			Device:    h.snapshotter + ":" + h.snapshotKey,
+			Type:      "containerd-snapshotter",
+			Usage:     h.fsUsageCache.usedBytes,
+			HasInodes: true,
+			Inodes:    h.fsUsageCache.inodesUsed,
+		}}
+	}
+
 	h.fsUsageCacheLock.RLock()
 	if h.fsUsageCache.isValid() {
 		// Use cached data
-		stats.Filesystem = []info.FsStats{{
-			Device:     h.snapshotter + ":" + h.snapshotKey,
-			Type:       "containerd-snapshotter",
-			Usage:      h.fsUsageCache.usedBytes,
-			HasInodes:  true,
-			Inodes:     h.fsUsageCache.inodesUsed,
-		}}
+		setStatsFromCache()
 		h.fsUsageCacheLock.RUnlock()
 		return nil
 	}
@@ -250,13 +254,7 @@ func (h *containerdContainerHandler) collectFilesystemUsage(stats *info.Containe
 
 	// Double-check after acquiring write lock
 	if h.fsUsageCache.isValid() {
-		stats.Filesystem = []info.FsStats{{
-			Device:     h.snapshotter + ":" + h.snapshotKey,
-			Type:       "containerd-snapshotter",
-			Usage:      h.fsUsageCache.usedBytes,
-			HasInodes:  true,
-			Inodes:     h.fsUsageCache.inodesUsed,
-		}}
+		setStatsFromCache()
 		return nil
 	}
 
@@ -267,19 +265,12 @@ func (h *containerdContainerHandler) collectFilesystemUsage(stats *info.Containe
 	}
 
 	// Update cache
-	now := time.Now()
-	h.fsUsageCache.timestamp = now
+	h.fsUsageCache.timestamp = time.Now()
 	h.fsUsageCache.usedBytes = usedBytes
 	h.fsUsageCache.inodesUsed = inodesUsed
 
 	// Set filesystem stats
-	stats.Filesystem = []info.FsStats{{
-		Device:     h.snapshotter + ":" + h.snapshotKey,
-		Type:       "containerd-snapshotter",
-		Usage:      usedBytes,
-		HasInodes:  true,
-		Inodes:     inodesUsed,
-	}}
+	setStatsFromCache()
 
 	return nil
 }
